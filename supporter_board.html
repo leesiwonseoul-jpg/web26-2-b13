@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>롤 서포터 챔피언 추천 게시판</title>
+
+    <!-- 1. 초기화 (교재 455쪽 기본 스타일 유지) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            font-family: '맑은 고딕', 'Malgun Gothic', Gothic, sans-serif;
+        }
+        a { text-decoration: none; }
+        li { list-style: none; }
+    </style>
+
+    <!-- 기본 클래스 -->
+    <style>
+        .pull-left { float: left; }
+        .pull-right { float: right; }
+    </style>
+
+    <!-- 2. 페이지 구성 -->
+    <style>
+        body {
+            width: 960px;
+            margin: 0 auto;
+            background: #E6E6E6;
+        }
+        #page-wrapper {
+            background: white;
+            margin: 40px 0;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.3);
+        }
+    </style>
+
+    <!-- 3. 헤더 구성 -->
+    <style>
+        #main-header { padding: 40px 50px; }
+        .master-title {
+            font-size: 30px;
+            color: #181818;
+        }
+        .master-description {
+            font-size: 15px;
+            font-weight: 500;
+            color: #383838;
+            margin-top: 5px;
+        }
+    </style>
+
+    <!-- 4. 내비게이션 및 풀다운 메뉴 구성 -->
+    <style>
+        #main-navigation {
+            border-top: 1px solid #C8C8C8;
+            border-bottom: 1px solid #C8C8C8;
+            margin-bottom: 20px;
+            height: 40px;
+        }
+        .outer-menu-item {
+            float: left;
+            position: relative;
+        }
+        .outer-menu-item:hover {
+            background: black;
+            color: white;
+        }
+        .menu-title {
+            display: block;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            padding: 5px 20px;
+            cursor: pointer;
+        }
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            left: 0;
+            width: 120px;
+            background: white;
+            box-shadow: 0 2px 6px rgba(5, 5, 5, 0.9);
+            z-index: 1000;
+            text-align: center;
+        }
+        .inner-menu-item > a {
+            display: block;
+            padding: 5px 10px;
+            color: black;
+        }
+        .inner-menu-item > a:hover {
+            background: black;
+            color: white;
+        }
+    </style>
+
+    <!-- 5. 검색 양식 및 필터 영역 -->
+    <style>
+        .search-bar {
+            height: 26px;
+            padding: 7px;
+        }
+        .input-search {
+            display: block;
+            float: left;
+            background-color: #FFFFFF;
+            border: 1px solid #CCCCCC;
+            border-radius: 15px 0 0 15px;
+            width: 140px;
+            height: 24px;
+            padding: 0 0 0 10px;
+            font-size: 12px;
+            color: #555555;
+        }
+        .input-search:focus {
+            border-color: rgba(82, 168, 236, 0.8);
+            outline: 0;
+        }
+        .role-select {
+            float: left;
+            height: 26px;
+            border: 1px solid #CCCCCC;
+            border-radius: 0 15px 15px 0;
+            margin-left: -1px;
+            font-size: 12px;
+            padding: 0 8px;
+            background: #F8F8F8;
+        }
+    </style>
+
+    <!-- 6. 본문 및 사이드바 구성 -->
+    <style>
+        #content { overflow: hidden; }
+        #main-section {
+            float: left;
+            width: 700px;
+        }
+        #main-aside {
+            float: right;
+            width: 200px;
+        }
+
+        /* 추천 글 등록 폼 스타일 */
+        .write-box {
+            background: #F7F9FC;
+            border: 1px solid #D0D7DE;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .write-box h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .write-row {
+            margin-bottom: 8px;
+        }
+        .write-row input, .write-row select {
+            padding: 5px 8px;
+            font-size: 13px;
+            border: 1px solid #CCCCCC;
+            border-radius: 3px;
+        }
+        #champ-name { width: 150px; }
+        #champ-tip { width: 320px; }
+        #btn-add {
+            padding: 5px 12px;
+            background: #181818;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* 챔피언 추천 카드(article) 스타일 */
+        article.champ-card {
+            padding: 15px 10px;
+            border-bottom: 1px solid #C8C8C8;
+        }
+        .article-header { padding-bottom: 8px; }
+        .article-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .role-badge {
+            display: inline-block;
+            font-size: 12px;
+            background: #EFEFEF;
+            color: #333;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+        .article-date {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+        .article-body {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+        .btn-like {
+            margin-top: 10px;
+            padding: 4px 10px;
+            font-size: 12px;
+            border: 1px solid #CCCCCC;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-like.liked {
+            background: #FFE8EC;
+            border-color: #E03152;
+            color: #E03152;
+            font-weight: bold;
+        }
+        #empty-msg {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            color: #777;
+        }
+
+        /* 사이드바 */
+        .aside-list { padding: 10px 0 25px 0; }
+        .aside-list > h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .aside-list li {
+            margin-left: 8px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #555;
+        }
+        #main-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #E0E0E0;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+    <script>
+        $(document).ready(function () {
+            // [기본 유지] 상단 메뉴 마우스 오버 시 하위 드롭다운 메뉴 표시/숨김
+            $('.outer-menu-item').hover(function () {$(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+
+            // 검색어와 역할군 조건을 함께 확인해 카드를 보여주는 공통 함수
+            function filterCards() {
+                var keyword = $('#search-input').val().trim().toLowerCase();
+                var selectedRole = $('#role-filter').val();
+                var visibleCount = 0;
+
+                $('.champ-card').each(function () {
+                    var title = $(this).find('.article-title').text().toLowerCase();
+                    var role = $(this).attr('data-role');
+
+                    var matchKeyword = (title.indexOf(keyword) !== -1);
+                    var matchRole = (selectedRole === '전체' || role === selectedRole);
+
+                    if (matchKeyword && matchRole) {
+                        $(this).show();
+                        visibleCount = visibleCount + 1;
+                    } else {
+                        $(this).hide();
+                    }
+                });
+
+                if (visibleCount === 0) {
+                    $('#empty-msg').show();
+                } else {
+                    $('#empty-msg').hide();
+                }
+            }
+
+            // [이벤트 1: input] 검색창(#search-input)에 글자를 입력할 때마다 실시간 목록 필터링
+            $('#search-input').on('input', function () {
+                filterCards();
+            });
+
+            // [이벤트 2: change] 역할군 셀렉트 박스(#role-filter) 선택 변경 시 목록 분류
+            $('#role-filter').on('change', function () {
+                filterCards();
+            });
+
+            // [이벤트 3: click] 찜/추천 버튼(.btn-like) 클릭 시 추천 상태 토글 및 총 찜 개수 변경
+            $('#champ-list').on('click', '.btn-like', function () {
+                var countSpan = $(this).find('.like-count');
+                var currentCount = Number(countSpan.text());
+                var totalSpan = $('#total-likes');
+                var totalLikes = Number(totalSpan.text());
+
+                if ($(this).hasClass('liked')) {$(this).removeClass('liked');
+                    countSpan.text(currentCount - 1);
+                    totalSpan.text(totalLikes - 1);
+                } else {
+                    $(this).addClass('liked');
+                    countSpan.text(currentCount + 1);
+                    totalSpan.text(totalLikes + 1);
+                }
+            });
+
+            // [이벤트 4: submit] 추천 글 등록 폼(#add-form) 제출 시 빈 값 검사 후 새 카드 추가
+            $('#add-form').on('submit', function (event) {
+                event.preventDefault();
+
+                var name = $('#champ-name').val().trim();
+                var role = $('#champ-role').val();
+                var tip = $('#champ-tip').val().trim();
+
+                if (name === '' || tip === '') {
+                    alert('챔피언 이름과 한 줄 추천 팁을 모두 입력해 주세요!');
+                    return;
+                }
+                if (tip.length < 3) {
+                    alert('추천 팁은 3글자 이상 입력해 주세요!');
+                    return;
+                }
+
+                var newCard = ''
+                    + '<article class="champ-card" data-role="' + role + '">'
+                    + '  <div class="article-header">'
+                    + '    <h1 class="article-title">' + name + '</h1>'
+                    + '    <span class="role-badge">' + role + '</span>'
+                    + '    <p class="article-date">방금 등록됨</p>'
+                    + '  </div>'
+                    + '  <div class="article-body">'
+                    + '    <p>' + tip + '</p>'
+                    + '    <button type="button" class="btn-like">♥ 추천 <span class="like-count">0</span></button>'
+                    + '  </div>'
+                    + '</article>';
+
+                $('#champ-list').prepend(newCard);
+
+                $('#champ-name').val('');
+                $('#champ-tip').val('');
+                filterCards();
+            });
+
+            // [수정 추가] 상단 드롭다운 하위 메뉴 클릭 시 해당 챔피언 자동 검색
+            $('.inner-menu-item a').on('click', function (event) {
+                event.preventDefault();
+                var champText = $(this).text().trim();$('#role-filter').val('전체');
+                $('#search-input').val(champText);
+                filterCards();
+            });
+        });
+    </script>
+</head>
+<body>
+    <div id="page-wrapper">
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">LoL 서포터 챔피언 추천 게시판</h1>
+                <h2 class="master-description">상대 조합과 원딜 시너지에 맞는 바텀 서포터 공략 공유</h2>
+            </hgroup>
+        </header>
+
+        <nav id="main-navigation">
+            <div class="pull-left">
+                <ul class="outer-menu">
+                    <li class="outer-menu-item">
+                        <span class="menu-title">유틸형 서포터</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">룰루</a></li>
+                            <li class="inner-menu-item"><a href="#">밀리오</a></li>
+                            <li class="inner-menu-item"><a href="#">나미</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">탱커형 서포터</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">노틸러스</a></li>
+                            <li class="inner-menu-item"><a href="#">레오나</a></li>
+                            <li class="inner-menu-item"><a href="#">쓰레쉬</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">딜포터</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">세라핀</a></li>
+                            <li class="inner-menu-item"><a href="#">럭스</a></li>
+                            <li class="inner-menu-item"><a href="#">제라스</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="pull-right">
+                <div class="search-bar">
+                    <input type="text" id="search-input" class="input-search" placeholder="챔피언명 검색...">
+                    <select id="role-filter" class="role-select">
+                        <option value="전체">전체 역할군</option>
+                        <option value="유틸">유틸</option>
+                        <option value="탱커">탱커</option>
+                        <option value="딜포터">딜포터</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+
+        <div id="content">
+            <section id="main-section">
+                <!-- 새 추천 글 등록 폼 -->
+                <div class="write-box">
+                    <h3>나만의 추천 서포터 등록하기</h3>
+                    <form id="add-form">
+                        <div class="write-row">
+                            <input type="text" id="champ-name" placeholder="챔피언명 (예: 브라움)">
+                            <select id="champ-role">
+                                <option value="유틸">유틸</option>
+                                <option value="탱커">탱커</option>
+                                <option value="딜포터">딜포터</option>
+                            </select>
+                            <input type="text" id="champ-tip" placeholder="라인전 핵심 팁을 3글자 이상 입력하세요">
+                            <button type="submit" id="btn-add">등록</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 추천 챔피언 목록 -->
+                <div id="champ-list">
+                    <article class="champ-card" data-role="유틸">
+                        <div class="article-header">
+                            <h1 class="article-title">룰루 (Lulu)</h1>
+                            <span class="role-badge">유틸</span>
+                            <p class="article-date">2026년 11월 28일</p>
+                        </div>
+                        <div class="article-body">
+                            <p>카이사·징크스 같은 하이퍼캐리 원딜과 최고의 시너지를 내며, 변이(W)로 암살자 진입을 차단하기 좋습니다.</p>
+                            <button type="button" class="btn-like">♥ 추천 <span class="like-count">12</span></button>
+                        </div>
+                    </article>
+
+                    <article class="champ-card" data-role="탱커">
+                        <div class="article-header">
+                            <h1 class="article-title">노틸러스 (Nautilus)</h1>
+                            <span class="role-badge">탱커</span>
+                            <p class="article-date">2026년 11월 27일</p>
+                        </div>
+                        <div class="article-body">
+                            <p>확정 CC기 궁극기와 넓은 판정의 닻줄 견인으로 초반 2대2 교전 주도권을 잡
